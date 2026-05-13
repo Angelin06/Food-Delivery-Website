@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order History</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        table {
+            width: 80%;
+            margin: 20px auto;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background-color: #f8b400;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background-color: #6a0ca9;
+        }
+    </style>
+</head>
+<body>
+    <h1>Food Delivery App</h1>
+
+    <div class="navbar">
+        <ul>
+            <li><a href="home.html">Home</a></li>
+            <li><a href="order.html">Order</a></li>
+            <li><a href="location.html">Location</a></li>
+            <li><a href="history.html">Order History</a></li>
+            <li><a href="help.html">Help & Support</a></li>  
+        </ul>
+    </div>
+
+    <h2>Order History</h2>
+    <p>View your past orders below.</p>
+
+    <!-- Table for displaying orders -->
+    <table>
+        <thead>
+            <tr>
+                <th>Customer Name</th>
+                <th>Food Item</th>
+                <th>Quantity</th>
+                <th>Total Price (₹)</th>
+            </tr>
+        </thead>
+        <tbody id="orderHistory">
+            <!-- Orders will be dynamically inserted here -->
+        </tbody>
+    </table>
+
+    <script>
+        window.onload = function() {
+            fetch("/orders")
+                .then(response => response.json())
+                .then(orders => {
+                    let orderTable = document.getElementById("orderHistory");
+
+                    if (orders.length === 0) {
+                        orderTable.innerHTML = `<tr><td colspan="4">No past orders found.</td></tr>`;
+                    } else {
+                        orders.forEach(order => {
+                            let row = document.createElement("tr");
+                            row.innerHTML = `
+                                <td>${order.customer_name}</td>
+                                <td>${order.food_item}</td>
+                                <td>${order.quantity}</td>
+                                <td>₹${order.total_price}</td>
+                            `;
+                            orderTable.appendChild(row);
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error("Error fetching orders:", error);
+                    document.getElementById("orderHistory").innerHTML = `<tr><td colspan="4">⚠ Unable to fetch orders. Try again later.</td></tr>`;
+                });
+        };
+    </script>
+</body>
+</html>

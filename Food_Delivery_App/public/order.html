@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FOOD DELIVERY APP</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+
+        .container {
+            background-color: #a683ec82;
+            padding: 40px;
+            margin: 50px auto;
+            width: 60%;
+            border-radius: 12px;
+            color: black;
+            text-align: left;
+        }
+
+        .container h2 {
+            color:#f8b400;
+            font-size: 36px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 18px;
+            font-size: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border: 2px solid #7646b4;
+        }
+
+        button {
+            background-color: #298fa7;
+            color: white;
+            cursor: pointer;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #5f76a0;
+        }
+
+        #totalPrice {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 20px;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <h1>Food Delivery App</h1>
+
+    <div class="navbar">
+        <ul>
+            <li><a href="home.html">Home</a></li>
+            <li><a href="order.html">Order</a></li>
+            <li><a href="location.html">Location</a></li>
+            <li><a href="history.html">Order History</a></li>
+            <li><a href="help.html">Help & Support</a></li>  
+        </ul>
+    </div>
+
+    <div class="container">
+        <h2>Order Your Food</h2>
+        <p style="text-align: center; font-size: 18px;">Choose from a variety of dishes and enjoy them!</p>
+
+        <input type="text" id="name" placeholder="Enter Your Name" required>
+        <select id="food">
+            <option value="Select">Select Food Item</option>
+            <option value="Pizza">Pizza - $10</option>
+            <option value="Burger">Burger - $5</option>
+            <option value="Pasta">Pasta - $8</option>
+            <option value="Salad">Salad - $6</option>
+            <option value="Coke">Coke - $2</option>
+            <option value="Coffee">Coffee - $3</option>
+            <option value="Tea">Tea - $2</option>
+            <option value="Juice">Juice - $4</option>
+        </select>
+        <input type="number" id="quantity" placeholder="Enter Quantity" min="1" required>
+        <button onclick="placeOrder()">Order Now</button>
+        <p id="totalPrice"></p>
+    </div>
+
+    <script>
+        async function placeOrder() {
+            const name = document.getElementById("name").value.trim();
+            const food = document.getElementById("food").value;
+            const quantity = parseInt(document.getElementById("quantity").value);
+
+            if (!name || food === "Select" || quantity < 1) {
+                alert("⚠ Please enter a valid name, select a food item, and provide a valid quantity!");
+                return;
+            }
+
+            const prices = { "Pizza": 10, "Burger": 5, "Pasta": 8, "Salad": 6, "Coke": 2, "Coffee": 3, "Tea": 2, "Juice": 4 };
+            const total_price = (prices[food] || 0) * quantity;
+
+            document.getElementById("totalPrice").innerText = `Total Price: $${total_price}`;
+
+            try {
+                const response = await fetch('/order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ customer_name: name, food_item: food, quantity, total_price })
+                });
+
+                const result = await response.json();
+                alert(result.message);
+                document.getElementById("name").value = "";
+                document.getElementById("quantity").value = "";
+                fetchOrders();
+            } catch (error) {
+                console.error("❌ Error placing order:", error);
+                alert("⚠ Error placing order. Try again.");
+            }
+        }
+
+        async function fetchOrders() {
+            try {
+                const response = await fetch('/orders');
+                const orders = await response.json();
+                const ordersList = document.getElementById("orders");
+                ordersList.innerHTML = ''; // Clear old orders
+
+                if (orders.length === 0) {
+                    ordersList.innerHTML = '<li>No orders yet</li>';
+                } else {
+                    orders.forEach(order => {
+                        const li = document.createElement("li");
+                        li.textContent = `${order.customer_name} ordered ${order.quantity} x ${order.food_item} ($${order.total_price})`;
+                        ordersList.appendChild(li);
+                    });
+                }
+            } catch (error) {
+                console.error("❌ Error fetching orders:", error);
+                document.getElementById("orders").innerHTML = '<li>⚠ Error fetching orders</li>';
+            }
+        }
+
+        fetchOrders(); // Load orders on page load
+    </script>
+</body>
+</html>

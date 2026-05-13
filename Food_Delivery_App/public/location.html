@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Location - Food Delivery App</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+
+        .container {
+            background-color: #a683ec82;
+            padding: 20px;
+            margin: 20px auto;
+            width: 60%;
+            border-radius: 10px;
+            color: #f8b400;
+            text-align: center;
+        }
+        button {
+            background-color: #298fa7;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #5f76a0;
+        }
+        #map {
+            width: 100%;
+            height: 200px;
+            background-color: grey;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <h1>Food Delivery App</h1>
+    <div class="navbar">
+        <ul>
+            <li><a href="home.html">Home</a></li>
+            <li><a href="order.html">Order</a></li>
+            <li><a href="location.html">Location</a></li>
+            <li><a href="history.html">Order History</a></li>
+            <li><a href="help.html">Help & Support</a></li>  
+        </ul>
+    </div>
+    
+    <div class="container">
+        <h2>Find Your Location</h2>
+        <p>Click "Get Location" to find your current coordinates.</p>
+        <button onclick="getLocation()">Get Location</button>
+        <div id="map">Your location will appear here.</div>
+    </div>
+
+    <script>
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(showPosition, showError);
+            } else {
+                alert("Geolocation is not supported by this browser.");
+            }
+        }
+
+        function showPosition(position) {
+            const userLat = position.coords.latitude;
+            const userLon = position.coords.longitude;
+            document.getElementById("map").innerHTML = `Latitude: ${userLat}, Longitude: ${userLon}`;
+        }
+
+        function showError(error) {
+            document.getElementById("map").innerHTML = "Unable to retrieve location.";
+        }
+    </script>
+</body>
+</html>
